@@ -61,3 +61,56 @@
   .service-rows > a > span:last-child { transition: transform 250ms var(--ease); }
   .service-rows > a:hover > span:last-child { transform: translate(3px, -3px); }
 }
+
+/* The supplied wordmark sits below the two trees, as in the approved preview. */
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: grid;
+  place-items: center;
+  background: #173528;
+  color: #f5f3e8;
+  pointer-events: none;
+}
+.page-loader__brand {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  transform: translateY(-1.25rem);
+}
+.page-loader__brand svg { width: 6.7rem; height: 6.65rem; }
+.page-loader__tree {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.page-loader__tree--back { color: #d1d5c9; }
+.page-loader__wordmark {
+  width: 8.75rem;
+  aspect-ratio: 640 / 295;
+  position: relative;
+  overflow: hidden;
+}
+.page-loader__wordmark img {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-loader { transition: transform 500ms ease-in-out; }
+  .page-loader--leaving { transform: translateY(-100%); }
+  .page-loader__tree {
+    stroke-dasharray: 1;
+    animation: loader-outline 690ms ease-in-out both, loader-fill 300ms ease-in-out 500ms both;
+  }
+  .page-loader__tree--back { animation-delay: 120ms, 620ms; }
+  .page-loader__wordmark { animation: loader-wordmark 450ms ease-in-out 70ms both; }
+  @keyframes loader-outline { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes loader-fill { from { fill-opacity: 0; } to { fill-opacity: 1; } }
+  @keyframes loader-wordmark { from { opacity: .45; } to { opacity: 1; } }
+}
+@media print { .page-loader { display: none; } }

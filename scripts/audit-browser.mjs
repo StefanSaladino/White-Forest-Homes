@@ -20,6 +20,54 @@ const server=http.createServer((q,r)=>{
 });
 const results={layouts:[],a11y:[],links:[],errors:[],checks:[]};
 
+async function checkPageLoader(browser, base) {
+ const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
+ const panel = page.locator('.page-loader');
+ const stalledImage = '**/dark-kitchen-island-angle*.webp';
+ let resumeImage;
+ const holdImage = () => page.route(stalledImage, route => {
+  resumeImage = () => route.fulfill({
+   contentType: 'image/webp',
+   body: fs.readFileSync(path.join(root, new URL(route.request().url()).pathname))
+  });
+ });
+
+ await page.addInitScript(() => {
+  window.loaderAppeared = false;
+  new MutationObserver(records => {
+   if (records.some(record => [...record.addedNodes].some(node => node.classList?.contains('page-loader')))) {
+    window.loaderAppeared = true;
+   }
+  }).observe(document, { childList: true, subtree: true });
+ });
+ await page.goto(base+'/thank-you.html');
+ await page.waitForTimeout(250);
+ assert.equal(await page.evaluate(() => window.loaderAppeared), false, 'Fast loads should skip the overlay');
+
+ await holdImage();
+ await page.goto(base+'/index.html', { waitUntil:'domcontentloaded' });
+ await panel.waitFor({state:'visible'});
+ assert.equal(await panel.getAttribute('aria-hidden'), 'true');
+ assert.equal(await panel.locator('path').first().evaluate(p => getComputedStyle(p).animationName.includes('loader-outline')), true);
+ await resumeImage();
+ await panel.waitFor({state:'detached'});
+
+ await page.emulateMedia({ reducedMotion:'reduce' });
+ await page.reload({ waitUntil:'domcontentloaded' });
+ await panel.waitFor({state:'visible'});
+ assert.equal(await panel.locator('path').first().evaluate(p => getComputedStyle(p).animationName), 'none');
+ await panel.waitFor({state:'detached', timeout:6500});
+ assert.equal(await page.evaluate(() => document.readyState), 'interactive', 'A stalled image should not hold the overlay');
+ await resumeImage();
+ await page.waitForLoadState('load');
+ await page.goto(base+'/about.html');
+ await page.goBack({waitUntil:'domcontentloaded'});
+ await page.waitForTimeout(300);
+ assert.equal(await panel.count(), 0, 'Back navigation should immediately restore page content');
+ await page.close();
+ results.checks.push('Page loader skips fast and history loads, draws on slow loads, respects reduced motion and releases stalled pages');
+}
+
 async function runInteractions(browser, base) {
  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
  const page = await context.newPage();
@@ -244,6 +292,7 @@ let browser;
   results.links.push({file,links:await page.locator('a').evaluateAll(anchors=>anchors.map(a=>({href:a.getAttribute('href'),label:a.getAttribute('aria-label')||a.textContent.trim(),heading:a.querySelector('h1,h2,h3')?.textContent}))) });
   console.log(`Checked ${file}`);
  }
+ await checkPageLoader(browser, base);
  await runInteractions(browser, base);
  await context.close();
  fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(results,null,2));

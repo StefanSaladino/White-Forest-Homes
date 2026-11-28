@@ -6,7 +6,7 @@
   "scripts": {
     "serve": "python3 -m http.server 8080",
     "validate": "node scripts/validate-site.mjs",
-    "check:js": "node --check assets/js/tracking-config.v2.js && node --check assets/js/consent.v2.js && node --check assets/js/script.v2.js",
+    "check:js": "node --check assets/js/tracking-config.v2.js && node --check assets/js/consent.v2.js && node --check assets/js/script.v2.js && node --check assets/js/page-loader.v1.js",
     "check:todos": "node scripts/list-prod-todos.mjs",
     "build:css": "node scripts/build-css.mjs",
     "check:css": "node scripts/build-css.mjs --check",

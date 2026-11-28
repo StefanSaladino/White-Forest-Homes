@@ -29,7 +29,7 @@ const expectedStylesheets = [
   "assets/css/src/components/cta-footer.css?v=3",
   "assets/css/src/components/consent.css?v=4",
   "assets/css/src/pages/utility-pages.css?v=3",
-  "assets/css/src/components/animations.css?v=4",
+  "assets/css/src/components/animations.css?v=5",
   "assets/css/src/responsive/tablet.css?v=3",
   "assets/css/src/responsive/desktop.css?v=5",
   "assets/css/src/pages/real-work.css?v=9",
@@ -69,6 +69,7 @@ for (const file of htmlFiles) {
   const markup = html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, "$1</script>");
 
   const requiredPatterns = [
+    [/<script async src="assets\/js\/page-loader\.v1\.js"><\/script>/, "progressive page loader"],
     [/<title>[^<]+<\/title>/i, "title"],
     [/<meta\s+name="description"\s+content="[^"]+"/i, "meta description"],
     [/<link\s+rel="canonical"\s+href="https:\/\/www\.whiteforesthomes\.com\/[^"]*"/i, "canonical URL"],
