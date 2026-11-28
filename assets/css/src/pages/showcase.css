@@ -80,3 +80,10 @@
   .showcase-tile img { transition: transform .32s ease; }
   .showcase-tile:hover img { transform: scale(1.025); }
 }
+
+.showcase-home-group h3 { margin: 0 0 1rem; }
+.showcase-home-group + .showcase-home-group {
+  margin-top: clamp(2rem, 5vw, 4rem);
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--photo-rule);
+}

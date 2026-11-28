@@ -18,7 +18,7 @@ const documents = new Map(await Promise.all(htmlFiles.map(async (file) => [file,
 const expectedStylesheets = [
   "assets/css/src/tokens.css?v=3",
   "assets/css/src/base/foundations.css?v=4",
-  "assets/css/src/base/global.css?v=4",
+  "assets/css/src/base/global.css?v=5",
   "assets/css/src/components/navigation.css?v=6",
   "assets/css/src/components/heroes.css?v=3",
   "assets/css/src/pages/home.css?v=3",
@@ -93,7 +93,7 @@ for (const file of htmlFiles) {
   const styles = photoLedPages.has(file)
     ? [...expectedStylesheets, "assets/css/src/pages/photo-led.css?v=5"]
     : expectedStylesheets;
-  if (showcasePages.has(file)) styles.push("assets/css/src/pages/showcase.css?v=3");
+  if (showcasePages.has(file)) styles.push("assets/css/src/pages/showcase.css?v=4");
   if (JSON.stringify(stylesheetRefs) !== JSON.stringify(styles)) {
     failures.push(`${file}: modular stylesheet list is missing or out of order`);
   }
@@ -203,7 +203,7 @@ for (const file of rootFiles) {
 }
 
 // Preserve the existing gallery's project attribution after consolidating the pages.
-const churchPhotoNames = ["dark-kitchen-detail", "dark-kitchen-island-angle", "dark-kitchen-island-front", "living-room-fireplace-watermarked", "living-room-wide", "open-plan-living-dining", "open-plan-living-kitchen", "church-brick-and-stone-exterior", "church-arched-entry-detail", "church-entry-staircase", "church-bedroom"];
+const churchPhotoNames = ["dark-kitchen-detail", "dark-kitchen-island-angle", "dark-kitchen-island-front", "living-room-wide", "open-plan-living-dining", "open-plan-living-kitchen", "church-brick-and-stone-exterior", "church-arched-entry-detail", "church-entry-staircase", "church-bedroom"];
 const renovationPhotoNames = ["renovation-kitchen-island", "renovation-kitchen-angle", "renovation-kitchen-range", "renovation-washroom-one", "renovation-washroom-two-bath", "renovation-washroom-two-shower"];
 const secondCustomHomePhotos = ["painted-double-doors-shiplap", "shiplap-fireplace-surround", "vaulted-kitchen-navy-island", "blue-house-winter-exterior", "white-kitchen-pendant-lighting", "laundry-built-in-cabinetry"];
 const archedClosetPhoto = "arched-double-doors-hallway";
@@ -224,11 +224,11 @@ const additionalPortfolioPhotos = new Map([
 const showcase = documents.get("projects.html") || "";
 const featured = showcase.match(/<div class="showcase-featured-grid">([\s\S]*?)<\/div>/)?.[1] || "";
 const featuredLinks = matches(featured, /<a\b[^>]*href="([^"]+)"/g).map(match => match[1]);
-if (featuredLinks.join(",") !== "church-kitchen.html,full-house-renovation.html,custom-home-case-study.html") {
-  failures.push("The showcase must feature the church, whole-home renovation and woodland custom home.");
+if (featuredLinks.join(",") !== "church-kitchen.html,custom-home-case-study.html,full-house-renovation.html") {
+  failures.push("Expected featured order: Church Renovation, The Custom Home, Full Home.");
 }
-if (matches(showcase, /<button\b[^>]*data-photo-expand\b/g).length !== 40) {
-  failures.push("The showcase must keep all 40 gallery photos.");
+if (matches(showcase, /<button\b[^>]*data-photo-expand\b/g).length !== 36) {
+  failures.push("The showcase must contain 36 selected gallery photos.");
 }
 const galleryPhotos = new Set();
 for (const [category, file] of projectPages) {
@@ -264,7 +264,7 @@ for (const [category, galleryId] of galleryOnly) {
     }
   }
 }
-if (galleryPhotos.size !== 24) failures.push(`Expected 24 photos on the three featured project pages, found ${galleryPhotos.size}.`);
+if (galleryPhotos.size !== 23) failures.push(`Expected 23 photos on the three featured project pages, found ${galleryPhotos.size}.`);
 const sitemap = await readFile(join(root, "sitemap.xml"), "utf8");
 for (const route of redirects) {
   if (sitemap.includes(`/${route}</loc>`)) failures.push(`Sitemap includes a legacy redirect: ${route}`);
