@@ -231,7 +231,12 @@
 }
 
 /* Shared title treatment for the main pages, case studies and utility pages. */
+.site-header + main {
+  --banner-gap: clamp(1.5rem, 4vw, 3rem);
+  padding-block-start: clamp(.75rem, 1.5vw, 1.5rem);
+}
 .title-band {
+  margin-block-end: var(--banner-gap, 1.5rem);
   background-color: #173528;
   color: #fff;
   --ink-soft: #e0e8e1;
@@ -241,8 +246,8 @@
 .title-band-wide {
   box-shadow: 0 0 0 100vmax #173528;
   clip-path: inset(0 -100vmax);
-  margin-bottom: clamp(1.25rem, 3vw, 2.5rem);
 }
+.title-band + .section { padding-block-start: 0; }
 .section.about-opening { padding-block-start: 0; }
 .about-title, .status-title { padding-block: clamp(2rem, 5vw, 4rem); }
 .about-title h1, .status-title h1 { margin-bottom: 0; }

@@ -21,7 +21,8 @@ const server=http.createServer((q,r)=>{
 const results={layouts:[],a11y:[],links:[],errors:[],checks:[]};
 
 async function checkPageLoader(browser, base) {
- const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
+ const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
+ const page = await context.newPage();
  const panel = page.locator('.page-loader');
  const stalledImage = '**/dark-kitchen-island-angle*.webp';
  let resumeImage;
@@ -40,6 +41,17 @@ async function checkPageLoader(browser, base) {
    }
   }).observe(document, { childList: true, subtree: true });
  });
+ await page.goto(base+'/about.html');
+ await panel.waitFor({state:'visible'});
+ assert.equal(await page.evaluate(() => localStorage.getItem('wfh_intro_seen')), '1');
+ await page.mouse.click(10, 10);
+ await page.waitForTimeout(1800);
+ assert(await panel.isVisible(), 'The first visit should hold the intro even on a fast deep link');
+ await panel.waitFor({state:'detached', timeout:1200});
+ const nextTab = await context.newPage();
+ await nextTab.goto(base+'/projects.html');
+ assert.equal(await nextTab.locator('.page-loader--intro').count(), 0, 'A new tab should remember the visit');
+ await nextTab.close();
  await page.goto(base+'/thank-you.html');
  await page.waitForTimeout(250);
  assert.equal(await page.evaluate(() => window.loaderAppeared), false, 'Fast loads should skip the overlay');
@@ -64,12 +76,13 @@ async function checkPageLoader(browser, base) {
  await page.goBack({waitUntil:'domcontentloaded'});
  await page.waitForTimeout(300);
  assert.equal(await panel.count(), 0, 'Back navigation should immediately restore page content');
- await page.close();
- results.checks.push('Page loader skips fast and history loads, draws on slow loads, respects reduced motion and releases stalled pages');
+ await context.close();
+ results.checks.push('First-visit intro persists across tabs; repeat loader skips fast and history loads, draws on slow loads, respects reduced motion and releases stalled pages');
 }
 
 async function runInteractions(browser, base) {
  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+ await context.addInitScript(() => localStorage.setItem('wfh_intro_seen', '1'));
  const page = await context.newPage();
  page.setDefaultTimeout(7000);
  const check = (name) => results.checks.push(name);

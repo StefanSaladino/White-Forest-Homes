@@ -73,6 +73,7 @@
   color: #f5f3e8;
   pointer-events: none;
 }
+.page-loader--intro { pointer-events: auto; touch-action: none; }
 .page-loader__brand {
   display: grid;
   justify-items: center;

@@ -1,12 +1,14 @@
 /* A visual enhancement only. Navigation and page content work independently. */
 (() => {
-  if (document.readyState === 'complete' || document.visibilityState === 'hidden') return;
   if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
 
+  const visitKey = 'wfh_intro_seen';
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let firstVisit = false;
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
   let panel;
-  let exitTimer;
+  let showTimer, safetyTimer, exitTimer;
   let finished = false;
 
   function remove() {
@@ -21,7 +23,7 @@
   function reveal() {
     if (finished) return;
     finished = true;
-    if (!panel || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!panel || reducedMotion.matches) {
       remove();
       return;
     }
@@ -33,13 +35,9 @@
   }
 
   function show() {
-    if (finished || document.readyState === 'complete') return;
-    if (!document.body) {
-      document.addEventListener('DOMContentLoaded', show, { ...options, once: true });
-      return;
-    }
+    if (finished || (!firstVisit && document.readyState === 'complete')) return;
     panel = document.createElement('div');
-    panel.className = 'page-loader';
+    panel.className = firstVisit ? 'page-loader page-loader--intro' : 'page-loader';
     panel.setAttribute('aria-hidden', 'true');
     panel.innerHTML = `
       <div class="page-loader__brand">
@@ -53,16 +51,51 @@
       </div>`;
     document.body.append(panel);
     // An unavailable stylesheet must never leave an unstyled SVG in the page.
-    if (getComputedStyle(panel).position !== 'fixed') remove();
+    if (getComputedStyle(panel).position !== 'fixed') {
+      remove();
+      return;
+    }
+
+    if (firstVisit) {
+      try {
+        localStorage.setItem(visitKey, '1');
+      } catch {
+        // Storage may become unavailable between reading and writing.
+      }
+      panel.addEventListener('wheel', event => event.preventDefault(), { passive: false, ...options });
+      // Two seconds of artwork plus the half-second reveal.
+      safetyTimer = setTimeout(reveal, reducedMotion.matches ? 2500 : 2000);
+    }
   }
 
-  const showTimer = setTimeout(show, 200);
-  const safetyTimer = setTimeout(reveal, 4000);
-  window.addEventListener('load', reveal, options);
+  function start() {
+    try {
+      firstVisit = localStorage.getItem(visitKey) === null;
+    } catch {
+      // Without persistent storage, keep the ordinary load-dependent behaviour.
+    }
+    if (firstVisit) {
+      show();
+    } else {
+      if (document.readyState === 'complete') return;
+      showTimer = setTimeout(show, 200);
+      safetyTimer = setTimeout(reveal, 4000);
+      window.addEventListener('load', reveal, options);
+      for (const type of ['pointerdown', 'wheel']) {
+        window.addEventListener(type, remove, { ...options, capture: true, passive: true });
+      }
+    }
+    window.addEventListener('keydown', event => {
+      if (!firstVisit || event.key === 'Tab' || event.key === 'Escape') remove();
+    }, { ...options, capture: true });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) remove(); }, options);
+  }
+
   window.addEventListener('pagehide', remove, options);
   window.addEventListener('pageshow', event => { if (event.persisted) remove(); }, options);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) remove(); }, options);
-  for (const type of ['pointerdown', 'keydown', 'wheel']) {
-    window.addEventListener(type, remove, { ...options, capture: true, passive: true });
+  if (document.hidden) {
+    document.addEventListener('visibilitychange', start, { ...options, once: true });
+  } else {
+    start();
   }
 })();

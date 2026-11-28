@@ -18,7 +18,7 @@ const documents = new Map(await Promise.all(htmlFiles.map(async (file) => [file,
 const expectedStylesheets = [
   "assets/css/src/tokens.css?v=3",
   "assets/css/src/base/foundations.css?v=4",
-  "assets/css/src/base/global.css?v=5",
+  "assets/css/src/base/global.css?v=6",
   "assets/css/src/components/navigation.css?v=6",
   "assets/css/src/components/heroes.css?v=3",
   "assets/css/src/pages/home.css?v=3",
@@ -28,11 +28,11 @@ const expectedStylesheets = [
   "assets/css/src/pages/contact.css?v=3",
   "assets/css/src/components/cta-footer.css?v=3",
   "assets/css/src/components/consent.css?v=4",
-  "assets/css/src/pages/utility-pages.css?v=3",
-  "assets/css/src/components/animations.css?v=5",
+  "assets/css/src/pages/utility-pages.css?v=4",
+  "assets/css/src/components/animations.css?v=6",
   "assets/css/src/responsive/tablet.css?v=3",
   "assets/css/src/responsive/desktop.css?v=5",
-  "assets/css/src/pages/real-work.css?v=9",
+  "assets/css/src/pages/real-work.css?v=10",
   "assets/css/src/pages/editorial-review.css?v=4",
 ];
 
@@ -69,7 +69,7 @@ for (const file of htmlFiles) {
   const markup = html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, "$1</script>");
 
   const requiredPatterns = [
-    [/<script async src="assets\/js\/page-loader\.v1\.js"><\/script>/, "progressive page loader"],
+    [/<script defer src="assets\/js\/page-loader\.v1\.js\?v=2"><\/script>/, "progressive page loader"],
     [/<title>[^<]+<\/title>/i, "title"],
     [/<meta\s+name="description"\s+content="[^"]+"/i, "meta description"],
     [/<link\s+rel="canonical"\s+href="https:\/\/www\.whiteforesthomes\.com\/[^"]*"/i, "canonical URL"],

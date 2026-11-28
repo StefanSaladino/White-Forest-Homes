@@ -33,9 +33,7 @@
 
 .status-page {
   min-height: calc(100svh - var(--header-height));
-  display: grid;
-  place-items: center;
-  padding-block: 5rem;
+  padding-block-end: 5rem;
   text-align: center;
 }
 
