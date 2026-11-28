@@ -300,11 +300,6 @@
   .service-listing { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-/* Keep the monochrome tree mark visible on the dark footer background. */
-.site-footer .brand-mark {
-  filter: brightness(0) invert(1);
-}
-
 /* Small reusable spacing/alignment utilities keep HTML free of inline styles. */
 .u-margin-top-1-5 {
   margin-top: 1.5rem;

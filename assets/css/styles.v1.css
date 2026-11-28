@@ -2690,11 +2690,6 @@ html:not(.js) .filter-bar { display: none; }
   .service-listing { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-/* Keep the monochrome tree mark visible on the dark footer background. */
-.site-footer .brand-mark {
-  filter: brightness(0) invert(1);
-}
-
 /* Small reusable spacing/alignment utilities keep HTML free of inline styles. */
 .u-margin-top-1-5 {
   margin-top: 1.5rem;
@@ -3010,22 +3005,9 @@ a,button { touch-action:manipulation; }
 }
 
 .masthead-copy { display: grid; justify-items: center; }
-.masthead-brand { display: grid; justify-items: center; color: var(--forest); }
-.masthead-brand img {
-  width: clamp(3.9rem, 7.7vw, 6.3rem);
-  filter: invert(14%) sepia(23%) saturate(904%) hue-rotate(103deg) brightness(94%) contrast(89%);
-}
-.masthead-brand > span {
-  display: grid;
-  justify-items: center;
-  font: 500 clamp(2.9rem, 10vw, 7rem)/.92 var(--serif);
-  letter-spacing: -.055em;
-}
-.masthead-brand small {
-  margin-top: .85em;
-  font: 750 clamp(.65rem, 1.5vw, .95rem)/1.4 var(--sans);
-  letter-spacing: .28em;
-  text-transform: uppercase;
+.masthead-brand {
+  width: clamp(9rem, 18vw, 13rem);
+  height: auto;
 }
 .photo-masthead .photo-kicker {
   display: flex;

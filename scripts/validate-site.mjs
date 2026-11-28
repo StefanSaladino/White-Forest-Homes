@@ -31,7 +31,7 @@ const expectedStylesheets = [
   "assets/css/src/pages/utility-pages.css?v=3",
   "assets/css/src/components/animations.css?v=4",
   "assets/css/src/responsive/tablet.css?v=3",
-  "assets/css/src/responsive/desktop.css?v=4",
+  "assets/css/src/responsive/desktop.css?v=5",
   "assets/css/src/pages/real-work.css?v=9",
   "assets/css/src/pages/editorial-review.css?v=4",
 ];
@@ -91,7 +91,7 @@ for (const file of htmlFiles) {
   }
 
   const styles = photoLedPages.has(file)
-    ? [...expectedStylesheets, "assets/css/src/pages/photo-led.css?v=4"]
+    ? [...expectedStylesheets, "assets/css/src/pages/photo-led.css?v=5"]
     : expectedStylesheets;
   if (showcasePages.has(file)) styles.push("assets/css/src/pages/showcase.css?v=3");
   if (JSON.stringify(stylesheetRefs) !== JSON.stringify(styles)) {
