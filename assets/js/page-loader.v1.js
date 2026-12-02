@@ -47,7 +47,7 @@
           <path class="page-loader__tree" pathLength="1"
             d="M759 245 930 455H813L957 634H839L994 842H798V1010H721V842H526L686 634H562L705 455H590Z"/>
         </svg>
-        <span class="page-loader__wordmark"><img src="assets/images/white-forest-homes-logo-on-green.webp" alt="" width="640" height="689"></span>
+        <span class="page-loader__wordmark"><img src="assets/images/white-forest-homes-renovations-on-green.webp" alt="" width="640" height="689"></span>
       </div>`;
     document.body.append(panel);
     // An unavailable stylesheet must never leave an unstyled SVG in the page.
