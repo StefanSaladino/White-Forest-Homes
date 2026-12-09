@@ -1,11 +1,27 @@
-# Keep legacy links working after consolidating the navigation.
-# GitHub Pages uses the matching static redirect files.
+# Preserve known legacy pages before the final custom 404 rule.
+# Forced rules supersede physical legacy HTML files and extensionless aliases.
 /custom-homes.html /services.html#custom-homes 301!
+/custom-homes /services.html#custom-homes 301!
 /kitchens-interiors.html /services.html#renovations 301!
+/kitchens-interiors /services.html#renovations 301!
+/renovations-additions.html /services.html#renovations 301!
+/renovations-additions /services.html#renovations 301!
 /outdoor-living.html /services.html#additions 301!
+/outdoor-living /services.html#additions 301!
+/home / 301!
+/index.html / 301!
 
-/services /services.html 301
-/contact /contact.html 301
-/home / 301
+# Canonical public HTML routes; keep Pretty URLs disabled.
+/services /services.html 301!
+/projects /projects.html 301!
+/about /about.html 301!
+/process /process.html 301!
+/contact /contact.html 301!
+/privacy /privacy.html 301!
+/church-kitchen /church-kitchen.html 301!
+/custom-home-case-study /custom-home-case-study.html 301!
+/full-house-renovation /full-house-renovation.html 301!
+/thank-you /thank-you.html 301!
 
+# Serve the branded error page with a real 404; never force over static assets.
 /* /404.html 404

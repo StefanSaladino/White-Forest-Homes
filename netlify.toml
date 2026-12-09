@@ -1,13 +1,14 @@
 [build]
-  publish = "."
+  command = "node scripts/build-netlify.mjs"
+  publish = "dist"
 
+[build.environment]
+  NODE_VERSION = "22"
+  NPM_FLAGS = "--omit=dev"
+
+# Retain the .html URLs used by canonical tags, sitemap and internal links.
 [build.processing]
   skip_processing = false
 
 [build.processing.html]
   pretty_urls = false
-
-[build.processing.images]
-  compress = true
-
-# TODO(PROD): Confirm the production domain in Netlify before enabling branch redirects.

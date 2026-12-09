@@ -10,7 +10,8 @@
     "check:todos": "node scripts/list-prod-todos.mjs",
     "build:css": "node scripts/build-css.mjs",
     "check:css": "node scripts/build-css.mjs --check",
-    "test:browser": "node scripts/audit-browser.mjs"
+    "test:browser": "node scripts/audit-browser.mjs",
+    "build:netlify": "node scripts/build-netlify.mjs"
   },
   "devDependencies": {
     "axe-core": "4.13.0",
