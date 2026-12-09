@@ -202,7 +202,10 @@
       if (notice) notice.hidden = false;
       inquiryForm.querySelector('[type="submit"]').textContent = "Prepare email inquiry";
     }
-    inquiryForm.addEventListener("submit", (event) => {
+    const submitButton = inquiryForm.querySelector('[type="submit"]');
+    const submissionStatus = inquiryForm.querySelector("[data-inquiry-status]");
+    let submitting = false;
+    inquiryForm.addEventListener("submit", async (event) => {
       if (previewHost) {
         event.preventDefault();
         const fields = new FormData(inquiryForm);
@@ -212,7 +215,36 @@
         if (email) location.href = `${email.href}?subject=${encodeURIComponent("Project inquiry — White Forest Homes & Renovations")}&body=${encodeURIComponent(message)}`;
         if (notice) notice.textContent = "Your email app should open with your inquiry. Review it and press Send there. If it does not open, use the email address or phone number in Direct contact.";
       } else {
-        try { sessionStorage.setItem("wfh_inquiry_pending", String(Date.now())); } catch { /* Storage is optional. */ }
+        event.preventDefault();
+        if (submitting) return;
+        submitting = true;
+        submitButton.disabled = true;
+        const originalLabel = submitButton.textContent;
+        submitButton.textContent = "Submitting…";
+        if (submissionStatus) submissionStatus.hidden = true;
+        inquiryForm.setAttribute("aria-busy", "true");
+        try { sessionStorage.removeItem("wfh_inquiry_accepted_v2"); } catch { /* Storage is optional. */ }
+        try {
+          const fields = new FormData(inquiryForm);
+          const response = await fetch("/", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams(fields).toString(),
+          });
+          if (!response.ok) throw new Error(`Submission HTTP ${response.status}`);
+          // A successful HTTP response is not proof that spam screening passed.
+          try { sessionStorage.setItem("wfh_inquiry_accepted_v2", String(Date.now())); } catch { /* Storage is optional. */ }
+          location.assign(inquiryForm.getAttribute("action"));
+        } catch {
+          submitting = false;
+          submitButton.disabled = false;
+          submitButton.textContent = originalLabel;
+          inquiryForm.removeAttribute("aria-busy");
+          if (submissionStatus) {
+            submissionStatus.textContent = "We could not confirm your inquiry. Please try again, or contact us directly by phone or email.";
+            submissionStatus.hidden = false;
+          }
+        }
       }
     });
   }
@@ -230,13 +262,13 @@
     let leadEventSent = false;
     let submittedAt = 0;
     try {
-      submittedAt = Number(sessionStorage.getItem("wfh_inquiry_pending"));
-      sessionStorage.removeItem("wfh_inquiry_pending");
+      submittedAt = Number(sessionStorage.getItem("wfh_inquiry_accepted_v2"));
+      sessionStorage.removeItem("wfh_inquiry_accepted_v2");
     } catch { /* Do not count an unverified submission. */ }
-    const verifiedSubmission = submittedAt > 0 && Date.now() - submittedAt < 30 * 60 * 1000;
+    const acceptedResponse = submittedAt > 0 && Date.now() >= submittedAt && Date.now() - submittedAt < 30 * 60 * 1000;
 
     async function trackLeadOnce() {
-      if (leadEventSent || !verifiedSubmission) return;
+      if (leadEventSent || !acceptedResponse) return;
 
       const consent = window.WFHAnalytics?.getConsent();
       if (!consent?.analytics && !consent?.advertising) return;

@@ -1,5 +1,5 @@
 [build]
-  command = "node scripts/build-netlify.mjs"
+  command = "node --test scripts/test-netlify-form.mjs && node scripts/build-netlify.mjs"
   publish = "dist"
 
 [build.environment]

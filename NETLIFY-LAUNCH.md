@@ -1,8 +1,8 @@
 # Netlify launch — White Forest Homes & Renovations
 
 ## Build and deploy
-- Import this repository and choose the approved `design/photo-led-rework` branch as the production branch (or promote it to main after approval).
-- Build command: `node scripts/build-netlify.mjs`; publish: `dist`; base: repository root. Node 22 is configured in netlify.toml. Do not override these with old UI settings.
+- Import this repository and choose `main` as the production branch.
+- Build command: `node --test scripts/test-netlify-form.mjs && node scripts/build-netlify.mjs`; publish: `dist`; base: repository root. Node 22 is configured in netlify.toml. Do not override these with old UI settings.
 - The build checks public references, legacy redirect destinations, CSP-compatible markup, Netlify form markup and canonical sitemap URLs. Existing source/browser checks remain available via npm scripts.
 - Netlify post-processing: Pretty URLs must remain off. Do not add a single-page application fallback or automatic script injection.
 
@@ -12,7 +12,7 @@
 - Wait for DNS/HTTPS verification, then verify both apex and www resolve to the primary URL. HSTS is host-only until every subdomain is verified HTTPS-capable.
 
 ## Forms and measurement
-- Enable Netlify Forms detection before deployment; redeploy if enabled afterward. Confirm project-inquiry is detected, set submission email notification to the approved recipient, and send a test from the hosted site. Verify the thank-you page, recorded submission and delivered email. A honeypot is configured; check spam submissions and retention.
+- Enable Netlify Forms detection before deployment; redeploy if enabled afterward. Confirm project-inquiry is detected, set submission email notification to the approved recipient, and send a test from the hosted site. Verify the thank-you page, recorded submission and delivered email. The `bot-field` honeypot is retained using the same field name as the David Colavita form. Normal autofill attributes are unchanged. The JS submission posts URL-encoded form data to `/`; native POST to `/thank-you.html` remains available without JS. Check verified/spam submissions and retention; honeypot rejections may not be listed.
 - GA4/Google Ads identifiers are placeholders. Set actual IDs in assets/js/tracking-config.v2.js before running ads. Test opt-in and rejection, Google Tag Assistant, and a completed form conversion. Additional Google endpoints may be required for features/regions; do not use unsafe-inline or unsafe-eval.
 - Do not treat the client-side thank-you/session marker as proof of a server-verified conversion.
 

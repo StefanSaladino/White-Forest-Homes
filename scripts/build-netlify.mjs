@@ -53,7 +53,7 @@ for (const rule of redirects) {
 
 for (const file of htmlFiles) {
   const html = await readFile(join(dist, file), "utf8");
-  const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const markup = html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, "$1</script>");
   const refs = [...markup.matchAll(/\b(?:href|src)="([^"]+)"/gi)].map(m => m[1]);
   for (const match of markup.matchAll(/\bsrcset="([^"]+)"/gi)) {
     refs.push(...match[1].split(",").map(item => item.trim().split(/\s+/)[0]));
@@ -66,8 +66,8 @@ for (const file of htmlFiles) {
 }
 
 const form = await readFile(join(dist, "contact.html"), "utf8");
-assert(/<form\b[^>]*name="project-inquiry"[^>]*method="POST"[^>]*action="\/thank-you\.html"[^>]*data-netlify="true"[^>]*netlify-honeypot="company-website"/i.test(form), "Netlify inquiry form declaration missing");
-assert(form.includes('name="form-name" value="project-inquiry"') && form.includes('name="company-website"'), "Netlify form fields missing");
+assert(/<form\b[^>]*name="project-inquiry"[^>]*method="POST"[^>]*action="\/thank-you\.html"[^>]*data-netlify="true"[^>]*netlify-honeypot="bot-field"/i.test(form), "Netlify inquiry form declaration missing");
+assert(form.includes('name="form-name" value="project-inquiry"') && form.includes('name="bot-field"'), "Netlify form fields missing");
 const sitemap = await readFile(join(dist, "sitemap.xml"), "utf8");
 for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
   const url = new URL(match[1]);
