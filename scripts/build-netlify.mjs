@@ -1,11 +1,12 @@
 /**
- * Dependency-free Netlify packaging. Only public HTML, assets, and routing/
+ * Netlify packaging and build-time asset optimization. Only public HTML, assets, and routing/
  * discovery files enter dist. Source notes, npm metadata and scripts stay out.
  */
 import { access, cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import { optimizeNetlify } from "./optimize-netlify.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = join(root, "dist");
@@ -36,6 +37,8 @@ for (const file of htmlFiles) {
   assert(!/https?:\/\/[^"\s]*github\.io/i.test(html), file + ": preview URL in published HTML");
   await writeFile(join(dist, file), html);
 }
+
+await optimizeNetlify(dist, htmlFiles);
 
 const redirects = (await readFile(join(dist, "_redirects"), "utf8")).split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
 assert.equal(redirects.at(-1), "/* /404.html 404", "404 fallback must be last");
@@ -69,12 +72,23 @@ const form = await readFile(join(dist, "contact.html"), "utf8");
 assert(/<form\b[^>]*name="project-inquiry"[^>]*method="POST"[^>]*action="\/thank-you\.html"[^>]*data-netlify="true"[^>]*netlify-honeypot="bot-field"/i.test(form), "Netlify inquiry form declaration missing");
 assert(form.includes('name="form-name" value="project-inquiry"') && form.includes('name="bot-field"'), "Netlify form fields missing");
 const sitemap = await readFile(join(dist, "sitemap.xml"), "utf8");
+const seoTitles = new Set();
+const seoCanonicals = new Set();
 for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
   const url = new URL(match[1]);
   assert.equal(url.origin, "https://www.whiteforesthomes.com");
   const html = await readFile(join(dist, url.pathname === "/" ? "index.html" : url.pathname.slice(1)), "utf8");
   assert(!/name="robots" content="noindex/i.test(html), "Non-indexable page in sitemap: " + url.href);
   assert(html.includes('rel="canonical" href="' + url.href + '"'), "Sitemap/canonical mismatch: " + url.href);
+  const title = html.match(/<title>([^<]+)<\/title>/i)?.[1];
+  assert(title && !seoTitles.has(title), "Missing or duplicate title: " + url.href);
+  seoTitles.add(title);
+  assert(!seoCanonicals.has(url.href), "Duplicate sitemap URL: " + url.href);
+  seoCanonicals.add(url.href);
+  assert(/<meta name="description" content="[^"]+"/i.test(html), "Missing description: " + url.href);
+  assert.equal((html.match(/<h1\b/gi) || []).length, 1, "Expected one H1: " + url.href);
+  assert(!/<a\b[^>]*href="index\.html"/i.test(html), "Noncanonical homepage link: " + url.href);
+  for (const img of html.matchAll(/<img\b[^>]*>/gi)) assert(/\balt="[^"]*"/i.test(img[0]), "Missing image alt: " + url.href);
 }
 
 // Only the production deploy should be indexable; protect branch/PR previews.
